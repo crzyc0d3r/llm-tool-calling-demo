@@ -1,20 +1,18 @@
-# llm-tool-calling-demo
+# Calling a stock price tool from a local language model
 
-A minimal, end-to-end demonstration of **tool calling**: a local LLM
-(served by [Ollama](https://github.com/ollama/ollama)) that recognizes when
-a question needs live data, emits a structured call to a
-`get_stock_price` tool (backed by
-[yfinance](https://github.com/ranaroussi/yfinance)), and then folds the
-tool's output into its final answer.
+A local model served by [Ollama](https://github.com/ollama/ollama)
+requests a structured tool call. The host runs `get_stock_price`, then
+passes the result back to the model for its answer.
 
-Tool calling is what turns a text generator into a coordinator: the model
-delegates the parts it cannot do (fetching a real-time price) to a
-specialized function, and keeps the parts it is good at (understanding the
-request, composing the reply).
+The tool reads the most recent `Close` in a one-day
+[yfinance](https://github.com/ranaroussi/yfinance) history. Use `--mock`
+to inspect the same flow with a scripted model and sample prices.
 
 ## The round trip
 
-1. The user asks: *"What is Apple trading at right now?"*
+![Calling a stock price tool from a local language model workflow from User asks about a stock to Second model pass](docs/architecture.svg)
+
+1. The user asks: *"What is the latest closing price for Apple?"*
 2. The model, given the tool's JSON spec, replies not with prose but with a
    structured call: `get_stock_price(ticker="AAPL")`.
 3. The host code executes the function and appends the result to the
@@ -47,7 +45,7 @@ python assistant.py "What is the current stock price of NVDA?"
 python assistant.py --model llama3.1 "How much does one MSFT share cost?"
 ```
 
-Sample output:
+## Example with a sample closing price
 
 ```
 [user] What is the current stock price of NVDA?
